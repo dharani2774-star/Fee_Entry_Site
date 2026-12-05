@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dharanianandh Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SheetJS CDN for reading Excel / CSV Files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    .bg-custom-overlay {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.82) 100%), 
+                  url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans antialiased min-h-screen">
+
+  <!-- ==================== LOGIN CARD ==================== -->
+  <div id="loginCard" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-6xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[650px]">
+      
+      <!-- Left Branding Section -->
+      <div class="md:col-span-6 bg-custom-overlay p-8 md:p-12 text-white flex flex-col justify-between relative">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shadow-lg">
+              <i class="fa-solid fa-receipt text-xl text-white"></i>
+            </div>
+            <span class="text-2xl font-bold tracking-wide">Dharanianandh Portal</span>
+          </div>
+
+          <div class="mt-16 space-y-4">
+            <h1 class="text-3xl md:text-4xl font-extrabold leading-tight">
+              Streamlined Fee Management & Payment Portal
+            </h1>
+            <p class="text-blue-100 text-sm md:text-base leading-relaxed">
+              Manage tuition tracking, instant digital receipts, automated reminders, and real-time financial reporting in one secure platform.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-12 grid grid-cols-2 gap-4 border-t border-blue-400/30 pt-6">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-shield-halved text-blue-300 text-lg"></i>
+            <span class="text-xs text-blue-100 font-medium">100% Secure Payments</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-file-invoice-dollar text-blue-300 text-lg"></i>
+            <span class="text-xs text-blue-100 font-medium">Instant E-Receipts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Form -->
+      <div class="md:col-span-6 p-8 md:p-12 flex flex-col justify-center bg-white">
+        <div class="max-w-md mx-auto w-full">
+          
+          <div class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-900">Welcome Back</h2>
+            <p class="text-sm text-gray-500 mt-1">Please enter your details to sign in to your account.</p>
+          </div>
+
+          <!-- Demo Credentials Banner -->
+          <div class="mb-6 bg-blue-50 border-l-4 border-blue-500 p-3.5 rounded-r-lg text-xs text-blue-900 flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-info text-blue-500 text-base mt-0.5"></i>
+            <div>
+              <p class="font-semibold mb-0.5">Demo Credentials</p>
+              <p>Admin: <code class="bg-blue-100 px-1 py-0.5 rounded text-blue-800">admin@dharanianandh</code> / <code class="bg-blue-100 px-1 py-0.5 rounded text-blue-800">admin123</code></p>
+              <p>Student: <code class="bg-blue-100 px-1 py-0.5 rounded text-blue-800">student@dharanianandh</code> / <code class="bg-blue-100 px-1 py-0.5 rounded text-blue-800">student123</code></p>
+            </div>
+          </div>
+
+          <!-- Role Tabs -->
+          <div class="flex bg-gray-100 p-1 rounded-xl mb-6 text-xs font-semibold text-gray-600">
+            <button id="tabAdmin" type="button" onclick="switchRole('admin')" class="flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all text-center">Admin / Accountant</button>
+            <button id="tabStudent" type="button" onclick="switchRole('student')" class="flex-1 py-2 rounded-lg hover:text-gray-900 transition-all text-center">Student / Parent</button>
+          </div>
+
+          <!-- Error Alert -->
+          <div id="errorAlert" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-xs font-medium">
+            Invalid username or password. Please try again.
+          </div>
+
+          <!-- Form -->
+          <form id="loginForm" class="space-y-5" onsubmit="event.preventDefault(); handleLogin();">
+            <div>
+              <label for="email" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">User ID / Email</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                  <i class="fa-regular fa-envelope"></i>
+                </span>
+                <input type="email" id="email" required value="admin@dharanianandh"
+                  class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block transition-all outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label for="password" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Password</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                  <i class="fa-solid fa-lock"></i>
+                </span>
+                <input type="password" id="password" required value="admin123"
+                  class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block transition-all outline-none">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+              <label class="flex items-center text-gray-600 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                <span class="ml-2 text-xs">Remember me</span>
+              </label>
+              <a href="#" class="text-xs font-semibold text-blue-600 hover:text-blue-500">Forgot Password?</a>
+            </div>
+
+            <button type="button" onclick="handleLogin()"
+              class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg text-sm transition duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+              <span>Sign In to Dashboard</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </form>
+
+          <div class="mt-8 text-center text-xs text-gray-500 border-t pt-4">
+            Having trouble logging in? <a href="#" class="text-blue-600 font-medium hover:underline">Contact Accounts Office</a>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ==================== ADMIN DASHBOARD LAYOUT ==================== -->
+  <div id="adminDashboard" class="hidden min-h-screen flex flex-col bg-gray-50">
+
+    <!-- BLUE MAIN HEADER -->
+    <header class="bg-blue-600 text-white px-6 py-4 flex items-center justify-between shadow-md relative z-40">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center text-white backdrop-blur-sm">
+          <i class="fa-solid fa-receipt text-lg"></i>
+        </div>
+        <span class="font-bold text-xl text-white tracking-wide">Dharanianandh Admin</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="text-right hidden sm:block border-r border-blue-400/50 pr-4">
+          <p class="text-xs font-bold text-white">admin@dharanianandh</p>
+          <p class="text-[10px] font-medium text-blue-200 uppercase tracking-wider">Administrator</p>
+        </div>
+        <button onclick="logout()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition border border-blue-500">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="bg-blue-700 text-white px-6 shadow-md border-t border-blue-500/50 relative z-30">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between py-1">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-2 text-sm font-medium py-1">
+          
+          <!-- Dashboard Link -->
+          <button type="button" onclick="showSection('dashboardMain')" class="flex items-center gap-2 px-3 py-2 bg-blue-800/80 rounded-lg text-white font-semibold transition">
+            <i class="fa-solid fa-chart-pie text-xs"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <!-- 1. Student Dropdown Menu -->
+          <div class="relative inline-block text-left">
+            <button type="button" onclick="toggleDropdown('studentDropdown')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-blue-100 hover:text-white hover:bg-blue-600 transition">
+              <i class="fa-solid fa-user-graduate text-xs"></i>
+              <span>Student</span>
+              <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+            </button>
+            
+            <div id="studentDropdown" class="absolute left-0 top-full mt-1 w-56 bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 py-2 hidden z-50">
+              <button type="button" onclick="showStudentTab('add')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium">
+                <i class="fa-solid fa-user-plus w-4 text-center text-blue-500"></i> Add Student
+              </button>
+              <button type="button" onclick="showStudentTab('search')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium">
+                <i class="fa-solid fa-magnifying-glass w-4 text-center text-blue-500"></i> Search Student
+              </button>
+              <button type="button" onclick="showStudentTab('update')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-amber-50 hover:text-amber-600 transition-colors font-medium">
+                <i class="fa-solid fa-user-pen w-4 text-center text-amber-500"></i> Update Student
+              </button>
+              <button type="button" onclick="showStudentTab('delete')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-red-50 hover:text-red-600 transition-colors font-medium">
+                <i class="fa-solid fa-user-minus w-4 text-center text-red-500"></i> Delete Student
+              </button>
+              <button type="button" onclick="showStudentTab('upload')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-emerald-50 hover:text-emerald-600 transition-colors font-medium border-t border-gray-100 mt-1 pt-2">
+                <i class="fa-solid fa-file-excel w-4 text-center text-emerald-500"></i> UDISE / Excel Import
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Promotions Dropdown Menu -->
+          <div class="relative inline-block text-left">
+            <button type="button" onclick="toggleDropdown('promotionDropdown')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-blue-100 hover:text-white hover:bg-blue-600 transition">
+              <i class="fa-solid fa-angles-up text-xs"></i>
+              <span>Promotions</span>
+              <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+            </button>
+            
+            <div id="promotionDropdown" class="absolute left-0 top-full mt-1 w-52 bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 py-2 hidden z-50">
+              <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium">
+                <i class="fa-solid fa-user-check w-4 text-center text-blue-500"></i> Single Promotion
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium">
+                <i class="fa-solid fa-users-gear w-4 text-center text-blue-500"></i> Bulk Class Promotion
+              </a>
+            </div>
+          </div>
+
+          <!-- 3. FeeEntry Dropdown Menu -->
+          <div class="relative inline-block text-left">
+            <button type="button" onclick="toggleDropdown('feeEntryDropdown')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-blue-100 hover:text-white hover:bg-blue-600 transition">
+              <i class="fa-solid fa-wallet text-xs"></i>
+              <span>FeeEntry</span>
+              <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+            </button>
+
+            <div id="feeEntryDropdown" class="absolute left-0 top-full mt-1 w-52 bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 py-2 hidden z-50">
+              <button type="button" onclick="showFeeEntryTab('collect')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium">
+                <i class="fa-solid fa-hand-holding-dollar w-4 text-center text-blue-500"></i> Collect Fee
+              </button>
+              <button type="button" onclick="showFeeEntryTab('ledger')" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium">
+                <i class="fa-solid fa-file-invoice w-4 text-center text-blue-500"></i> Collection Receipts Log
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Class Wise Status Link -->
+          <a href="#" class="flex items-center gap-2 px-3 py-2 rounded-lg text-blue-100 hover:text-white hover:bg-blue-600 transition">
+            <i class="fa-solid fa-list-check text-xs"></i>
+            <span>Class Wise Status</span>
+          </a>
+
+        </div>
+
+        <div class="text-xs text-blue-200 hidden lg:block whitespace-nowrap">
+          Session: <span class="text-white font-semibold">2026–2027</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN ADMIN SECTION -->
+    <main class="p-6 max-w-7xl w-full mx-auto space-y-6 flex-1">
+      
+      <!-- DASHBOARD OVERVIEW -->
+      <div id="dashboardMain" class="space-y-6">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl font-bold text-gray-800">Admin Fee Dashboard</h1>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <p class="text-xs font-semibold text-gray-500 uppercase">Total Collection</p>
+            <p id="dashTotalCollection" class="text-2xl font-bold text-gray-900 mt-1">₹4,85,000</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <p class="text-xs font-semibold text-gray-500 uppercase">Pending Dues</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1">₹62,500</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <p class="text-xs font-semibold text-gray-500 uppercase">Promoted Students</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">450 / 480</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENT MANAGEMENT SECTION -->
+      <div id="studentSection" class="hidden space-y-6">
+        <div class="flex items-center justify-between border-b pb-4">
+          <div>
+            <h1 id="studentSectionTitle" class="text-2xl font-bold text-gray-900">Student Management</h1>
+            <p id="studentSectionSub" class="text-xs text-gray-500 mt-0.5">Manage records, search directory, update student details, or perform bulk deletions.</p>
+          </div>
+        </div>
+
+        <!-- Student Form / Action Card -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          
+          <!-- Mode Tabs -->
+          <div class="flex flex-wrap border-b bg-gray-50 text-xs font-semibold text-gray-600">
+            <button id="btnTabAdd" onclick="showStudentTab('add')" class="px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-blue-600"></i> Add Student
+            </button>
+            <button id="btnTabSearch" onclick="showStudentTab('search')" class="px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2">
+              <i class="fa-solid fa-magnifying-glass text-blue-600"></i> Search Directory
+            </button>
+            <button id="btnTabUpdate" onclick="showStudentTab('update')" class="px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2">
+              <i class="fa-solid fa-user-pen text-amber-600"></i> Update Details
+            </button>
+            <button id="btnTabDelete" onclick="showStudentTab('delete')" class="px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2">
+              <i class="fa-solid fa-user-minus text-red-600"></i> Delete Record
+            </button>
+            <button id="btnTabUpload" onclick="showStudentTab('upload')" class="px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2">
+              <i class="fa-solid fa-file-excel text-emerald-600"></i> Import Data
+            </button>
+          </div>
+
+          <div class="p-6">
+            
+            <!-- 1. ADD NEW STUDENT FORM -->
+            <div id="studentAddContainer" class="space-y-6">
+              <div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded-r-lg text-xs text-blue-900 mb-4">
+                <strong>Add New Student:</strong> Complete student demographic, parent details, and APAAR/PEN identification information.
+              </div>
+
+              <form id="addStudentForm" onsubmit="handleAddNewStudent(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Class & Section *</label>
+                    <select id="addStudentClass" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                      <option value="">Select Class & Section</option>
+                      <optgroup label="Pre-Primary">
+                        <option value="LKG-A">LKG - Sec A</option>
+                        <option value="LKG-B">LKG - Sec B</option>
+                        <option value="UKG-A">UKG - Sec A</option>
+                        <option value="UKG-B">UKG - Sec B</option>
+                      </optgroup>
+                      <optgroup label="Primary School (Classes 1-5)">
+                        <option value="1-A">Class 1 - Sec A</option>
+                        <option value="1-B">Class 1 - Sec B</option>
+                        <option value="2-A">Class 2 - Sec A</option>
+                        <option value="2-B">Class 2 - Sec B</option>
+                        <option value="3-A">Class 3 - Sec A</option>
+                        <option value="3-B">Class 3 - Sec B</option>
+                        <option value="4-A">Class 4 - Sec A</option>
+                        <option value="4-B">Class 4 - Sec B</option>
+                        <option value="5-A">Class 5 - Sec A</option>
+                        <option value="5-B">Class 5 - Sec B</option>
+                      </optgroup>
+                      <optgroup label="High School (Classes 6-10)">
+                        <option value="6-A">Class 6 - Sec A</option>
+                        <option value="6-B">Class 6 - Sec B</option>
+                        <option value="7-A">Class 7 - Sec A</option>
+                        <option value="7-B">Class 7 - Sec B</option>
+                        <option value="8-A">Class 8 - Sec A</option>
+                        <option value="8-B">Class 8 - Sec B</option>
+                        <option value="9-A">Class 9 - Sec A</option>
+                        <option value="9-B">Class 9 - Sec B</option>
+                        <option value="10-A">Class 10 - Sec A</option>
+                        <option value="10-B">Class 10 - Sec B</option>
+                      </optgroup>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Admission / Roll No *</label>
+                    <input type="text" id="addStudentAdm" required placeholder="e.g. STU-2026-102"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Student Full Name *</label>
+                    <input type="text" id="addStudentName" required placeholder="e.g. S. Aravind"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Father's Name *</label>
+                    <input type="text" id="addStudentFather" required placeholder="Father / Guardian Name"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Mother's Name *</label>
+                    <input type="text" id="addStudentMother" required placeholder="Mother Name"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Primary Mobile Number *</label>
+                    <input type="tel" id="addStudentMobile" required placeholder="10-digit mobile number" pattern="[0-9]{10}"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">PEN Number (UDISE)</label>
+                    <input type="text" id="addStudentPen" placeholder="11-digit UDISE PEN ID"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">APAAR ID / Aadhaar No</label>
+                    <input type="text" placeholder="12-digit Identification No"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Date of Birth</label>
+                    <input type="date"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  </div>
+
+                  <div class="md:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Residential Address</label>
+                    <textarea id="addStudentAddress" rows="2" placeholder="Street, Door No, Village/Town, District, Pin Code"
+                      class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                  </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-end gap-3 border-t pt-4">
+                  <button type="reset" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg transition">Clear Form</button>
+                  <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i> Create Student Record
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 2. SEARCH STUDENT DIRECTORY -->
+            <div id="studentSearchContainer" class="hidden space-y-4">
+              <div class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <div class="relative w-full sm:w-96">
+                  <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                  </span>
+                  <input type="text" id="searchInput" onkeyup="filterDirectory()" placeholder="Search by Name, PEN, Admission No, Mobile..."
+                    class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                  <select id="searchClassFilter" onchange="filterDirectory()" class="px-3 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none">
+                    <option value="">All Classes (LKG–10)</option>
+                    <option value="LKG">LKG</option>
+                    <option value="UKG">UKG</option>
+                    <option value="1">Class 1</option>
+                    <option value="2">Class 2</option>
+                    <option value="3">Class 3</option>
+                    <option value="4">Class 4</option>
+                    <option value="5">Class 5</option>
+                    <option value="6">Class 6</option>
+                    <option value="7">Class 7</option>
+                    <option value="8">Class 8</option>
+                    <option value="9">Class 9</option>
+                    <option value="10">Class 10</option>
+                  </select>
+                  <button onclick="filterDirectory()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition shadow">
+                    Filter Directory
+                  </button>
+                </div>
+              </div>
+
+              <!-- Directory Table -->
+              <div class="overflow-x-auto border rounded-xl shadow-sm">
+                <table class="w-full text-left text-xs text-gray-600">
+                  <thead class="bg-gray-100 text-gray-700 uppercase text-[10px] tracking-wider font-bold">
+                    <tr>
+                      <th class="py-3 px-4">PEN / Adm ID</th>
+                      <th class="py-3 px-4">Student Name</th>
+                      <th class="py-3 px-4">Class</th>
+                      <th class="py-3 px-4">Parents Name</th>
+                      <th class="py-3 px-4">Mobile</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentDirectoryTableBody" class="divide-y divide-gray-200 bg-white">
+                    <!-- Populated dynamically via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. UPDATE STUDENT FORM -->
+            <div id="studentUpdateContainer" class="hidden space-y-6">
+              <div class="bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-lg text-xs text-amber-900 mb-4 flex items-center justify-between">
+                <div>
+                  <i class="fa-solid fa-user-pen mr-1 text-amber-600"></i> 
+                  <strong>Update Mode:</strong> Search by Name, PEN ID, or Admission No to load and edit details.
+                </div>
+                <span id="updateEditingBadge" class="bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded">No Record Selected</span>
+              </div>
+
+              <div class="flex gap-3 mb-4">
+                <input type="text" id="updateSearchQuery" placeholder="Enter Name, PEN ID, or Admission No to Fetch" class="flex-1 px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                <button type="button" onclick="fetchStudentForUpdate()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
+                  <i class="fa-solid fa-magnifying-glass"></i> Fetch Student
+                </button>
+              </div>
+
+              <form id="updateStudentForm" onsubmit="handleUpdateStudentSubmit(event)">
+                <input type="hidden" id="updateStudentIndex">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Student Full Name *</label>
+                    <input type="text" id="updateStudentName" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Class & Section *</label>
+                    <select id="updateStudentClass" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                      <option value="LKG-A">LKG - Sec A</option>
+                      <option value="UKG-A">UKG - Sec A</option>
+                      <option value="1-A">Class 1 - Sec A</option>
+                      <option value="2-A">Class 2 - Sec A</option>
+                      <option value="3-A">Class 3 - Sec A</option>
+                      <option value="4-A">Class 4 - Sec A</option>
+                      <option value="5-A">Class 5 - Sec A</option>
+                      <option value="6-A">Class 6 - Sec A</option>
+                      <option value="7-A">Class 7 - Sec A</option>
+                      <option value="8-A">Class 8 - Sec A</option>
+                      <option value="9-A">Class 9 - Sec A</option>
+                      <option value="10-A">Class 10 - Sec A</option>
+                      <option value="10-B">Class 10 - Sec B</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Admission No *</label>
+                    <input type="text" id="updateStudentAdm" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Father's Name *</label>
+                    <input type="text" id="updateStudentFather" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Mother's Name *</label>
+                    <input type="text" id="updateStudentMother" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Mobile Number *</label>
+                    <input type="tel" id="updateStudentMobile" required pattern="[0-9]{10}" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">PEN Number</label>
+                    <input type="text" id="updateStudentPen" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                  </div>
+                  <div class="md:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">Residential Address</label>
+                    <textarea id="updateStudentAddress" rows="2" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+                  </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-end gap-3 border-t pt-4">
+                  <button type="button" onclick="showStudentTab('search')" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg transition">Cancel</button>
+                  <button type="submit" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-lg shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Update Student Info
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 4. DELETE STUDENT CONTROL PANEL -->
+            <div id="studentDeleteContainer" class="hidden space-y-6">
+              <div class="bg-red-50 border-l-4 border-red-500 p-3.5 rounded-r-lg text-xs text-red-900 flex items-center justify-between">
+                <div>
+                  <i class="fa-solid fa-triangle-exclamation text-red-600 mr-1 text-sm"></i>
+                  <strong>Delete Record Area:</strong> Search by Name, PEN, or Admission No to clear student entries.
+                </div>
+              </div>
+
+              <div class="max-w-xl mx-auto bg-white border border-red-200 rounded-xl p-6 shadow-sm space-y-4">
+                <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                  <i class="fa-solid fa-user-minus text-red-500"></i> Locate Record for Deletion
+                </h3>
+                
+                <div class="flex gap-2">
+                  <input type="text" id="deleteInputId" placeholder="Enter Student Name, PEN Number, or Admission ID..." class="flex-1 px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-red-500">
+                  <button type="button" onclick="fetchStudentForDelete()" class="px-4 py-2 bg-gray-800 hover:bg-black text-white text-xs font-bold rounded-lg transition">Search Record</button>
+                </div>
+
+                <div id="deletePreviewBox" class="p-4 bg-gray-50 rounded-lg border border-gray-200 text-xs space-y-1.5 hidden">
+                  <p class="font-bold text-gray-800 border-b pb-1">Found Record Details:</p>
+                  <p class="text-gray-600">Name: <span id="delPreviewName" class="font-bold text-gray-900"></span></p>
+                  <p class="text-gray-600">Admission No: <span id="delPreviewAdm" class="font-semibold text-gray-900"></span> | PEN ID: <span id="delPreviewPen" class="font-mono text-blue-600"></span></p>
+                  <p class="text-gray-600">Class: <span id="delPreviewClass" class="font-semibold text-gray-900"></span></p>
+                </div>
+
+                <button type="button" onclick="confirmDeleteAction()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-trash-can"></i> Confirm Permanent Deletion
+                </button>
+              </div>
+            </div>
+
+            <!-- 5. UDISE / EXCEL BULK UPLOAD PANEL -->
+            <div id="studentUploadContainer" class="hidden space-y-5">
+              <div class="border-2 border-dashed border-gray-300 hover:border-emerald-500 rounded-2xl p-8 text-center bg-gray-50/50 transition">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <i class="fa-solid fa-file-excel text-xl"></i>
+                </div>
+                <h3 class="text-sm font-bold text-gray-900">Upload Excel or CSV File (.xlsx, .xls, .csv)</h3>
+                <p class="text-xs text-gray-500 mt-1 max-w-lg mx-auto">
+                  Flexible mapping system: The parser automatically identifies available columns (Name, Class, Parents, Mobile, PEN) and skips unmapped ones safely.
+                </p>
+                
+                <input type="file" id="udiseFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleFileSelected(event)">
+                <label for="udiseFileInput" class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer shadow transition">
+                  <i class="fa-solid fa-upload"></i> Select File from Computer
+                </label>
+                <p id="fileNameDisplay" class="text-xs font-medium text-emerald-700 mt-3 hidden"></p>
+              </div>
+
+              <!-- Upload Data Preview Section -->
+              <div id="uploadPreviewCard" class="hidden bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wider">File Processing Summary</h4>
+                    <p id="uploadSummaryText" class="text-xs text-gray-500 mt-0.5">0 records parsed successfully.</p>
+                  </div>
+                  <button id="btnImportToDirectory" onclick="confirmImportToDirectory()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-import"></i> Save All to Directory
+                  </button>
+                </div>
+
+                <div class="overflow-x-auto max-h-60 border rounded-lg">
+                  <table class="w-full text-left text-xs text-gray-600">
+                    <thead class="bg-gray-100 text-gray-700 uppercase text-[10px] tracking-wider font-bold sticky top-0">
+                      <tr>
+                        <th class="py-2.5 px-3">Student Name</th>
+                        <th class="py-2.5 px-3">Class</th>
+                        <th class="py-2.5 px-3">Father Name</th>
+                        <th class="py-2.5 px-3">Mother Name</th>
+                        <th class="py-2.5 px-3">Mobile</th>
+                        <th class="py-2.5 px-3">PEN ID</th>
+                      </tr>
+                    </thead>
+                    <tbody id="parsedDataPreviewBody" class="divide-y divide-gray-100 bg-white font-mono text-[11px]">
+                      <!-- Dynamically Populated Rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-1">
+                <p class="font-bold"><i class="fa-solid fa-circle-info"></i> Flexible Upload Guidance:</p>
+                <p>Header names like <i>"Student Name", "Name", "Father Name", "Mother Name", "Mobile", "Class", "PEN ID"</i> are recognized automatically. Extra or missing columns will not break the upload.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== FEE ENTRY SECTION ==================== -->
+      <div id="feeEntrySection" class="hidden space-y-6">
+        <div class="flex items-center justify-between border-b pb-4">
+          <div>
+            <h1 id="feeSectionTitle" class="text-2xl font-bold text-gray-900">Fee Entry & Collection</h1>
+            <p id="feeSectionSub" class="text-xs text-gray-500 mt-0.5">Record payments, manage class tuition fees from LKG to Class 10, and issue digital collection receipts.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <!-- Mode Sub-Tabs -->
+          <div class="flex border-b bg-gray-50 text-xs font-semibold text-gray-600">
+            <button id="btnTabCollectFee" onclick="showFeeEntryTab('collect')" class="px-5 py-3 border-b-2 border-blue-600 text-blue-600 font-bold bg-white flex items-center gap-2">
+              <i class="fa-solid fa-hand-holding-dollar"></i> Collect Fee
+            </button>
+            <button id="btnTabLedgerFee" onclick="showFeeEntryTab('ledger')" class="px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice text-blue-600"></i> Payment Receipts Ledger
+            </button>
+          </div>
+
+          <div class="p-6">
+            
+            <!-- 1. COLLECT FEE FORM -->
+            <div id="feeCollectContainer" class="space-y-6">
+              <div class="bg-blue-50 border-l-4 border-blue-500 p-3.5 rounded-r-lg text-xs text-blue-900 flex items-center justify-between">
+                <div>
+                  <i class="fa-solid fa-circle-info mr-1 text-blue-600"></i>
+                  <strong>Fee Payment Counter:</strong> Select a class (LKG to 10th) to populate standard class fees, or select a student from directory to autofill details.
+                </div>
+              </div>
+
+              <form id="feeCollectionForm" onsubmit="handleFeePaymentSubmit(event)">
+                
+                <!-- SECTION 1: Class & Student Selection -->
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-4">
+                  <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-blue-600"></i> 1. Student & Class Selection (LKG to Class 10)
+                  </h3>
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Class Selection *</label>
+                      <select id="feeSelectClass" required onchange="onFeeClassSelected()" class="w-full px-3.5 py-2 bg-white border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">-- Select Class (LKG - 10) --</option>
+                        <optgroup label="Pre-Primary Standards">
+                          <option value="LKG">LKG (Lower Kindergarten)</option>
+                          <option value="UKG">UKG (Upper Kindergarten)</option>
+                        </optgroup>
+                        <optgroup label="Primary Standards (1st to 5th)">
+                          <option value="Class 1">Class 1</option>
+                          <option value="Class 2">Class 2</option>
+                          <option value="Class 3">Class 3</option>
+                          <option value="Class 4">Class 4</option>
+                          <option value="Class 5">Class 5</option>
+                        </optgroup>
+                        <optgroup label="High School Standards (6th to 10th)">
+                          <option value="Class 6">Class 6</option>
+                          <option value="Class 7">Class 7</option>
+                          <option value="Class 8">Class 8</option>
+                          <option value="Class 9">Class 9</option>
+                          <option value="Class 10">Class 10</option>
+                        </optgroup>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Section *</label>
+                      <select id="feeSelectSection" required class="w-full px-3.5 py-2 bg-white border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="Section A">Section A</option>
+                        <option value="Section B">Section B</option>
+                        <option value="Section C">Section C</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Select Enrolled Student *</label>
+                      <select id="feeSelectStudent" required onchange="onFeeStudentSelected()" class="w-full px-3.5 py-2 bg-white border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">-- Choose Student --</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Quick Auto-filled Info Bar -->
+                  <div id="feeStudentDetailsBar" class="hidden grid-cols-2 md:grid-cols-4 gap-3 bg-blue-100/60 p-3 rounded-lg text-xs border border-blue-200">
+                    <div><span class="text-gray-500">Admission No:</span> <span id="feeInfoAdm" class="font-bold text-gray-800"></span></div>
+                    <div><span class="text-gray-500">PEN ID:</span> <span id="feeInfoPen" class="font-mono text-blue-700"></span></div>
+                    <div><span class="text-gray-500">Parent:</span> <span id="feeInfoParent" class="font-medium text-gray-800"></span></div>
+                    <div><span class="text-gray-500">Contact:</span> <span id="feeInfoMobile" class="font-semibold text-gray-800"></span></div>
+                  </div>
+                </div>
+
+                <!-- SECTION 2: Fee Structure Breakdown -->
+                <div class="mt-5 bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-4">
+                  <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-blue-600"></i> 2. Fee Head Amounts & Installment Details
+                  </h3>
+
+                  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Fee Installment Term *</label>
+                      <select id="feeTerm" required class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="Term 1 (Admission / June)">Term 1 (Admission / June)</option>
+                        <option value="Term 2 (October)">Term 2 (October)</option>
+                        <option value="Term 3 (January)">Term 3 (January)</option>
+                        <option value="Full Annual Payment">Full Annual Payment</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Tuition Fee (₹) *</label>
+                      <input type="number" id="feeTuition" min="0" required oninput="recalculateFeeTotals()" value="15000"
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-semibold">
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Exam / Term Fee (₹)</label>
+                      <input type="number" id="feeExam" min="0" oninput="recalculateFeeTotals()" value="2000"
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Transport / Misc Fee (₹)</label>
+                      <input type="number" id="feeTransport" min="0" oninput="recalculateFeeTotals()" value="1000"
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SECTION 3: Payment Calculation & Mode -->
+                <div class="mt-5 bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-4">
+                  <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-credit-card text-blue-600"></i> 3. Payment Settlement & Receipt Details
+                  </h3>
+
+                  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Total Demand (₹)</label>
+                      <input type="number" id="feeTotalDemand" readonly value="18000"
+                        class="w-full px-3.5 py-2 bg-gray-100 border border-gray-300 text-xs rounded-lg font-bold text-gray-700 outline-none">
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Concession / Discount (₹)</label>
+                      <input type="number" id="feeDiscount" min="0" value="0" oninput="recalculateFeeTotals()"
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-emerald-600 font-semibold">
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Amount Paid Now (₹) *</label>
+                      <input type="number" id="feeAmountPaid" min="1" required oninput="recalculateFeeTotals()" value="18000"
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-blue-700 font-bold">
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Remaining Balance Due (₹)</label>
+                      <input type="number" id="feeBalanceDue" readonly value="0"
+                        class="w-full px-3.5 py-2 bg-amber-50 border border-amber-300 text-xs rounded-lg font-bold text-amber-700 outline-none">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Payment Method *</label>
+                      <select id="feePaymentMode" required class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="Cash">Cash Counter</option>
+                        <option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option>
+                        <option value="Bank Transfer (NEFT/IMPS)">Bank Transfer (NEFT/IMPS)</option>
+                        <option value="Cheque / DD">Cheque / DD</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Transaction / Reference / Cheque No.</label>
+                      <input type="text" id="feeRefNo" placeholder="e.g. UPI-92019382019"
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Payment Date</label>
+                      <input type="date" id="feeDate" required
+                        class="w-full px-3.5 py-2 bg-white border border-gray-300 text-xs rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-end gap-3 border-t pt-4">
+                  <button type="reset" onclick="resetFeeForm()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg transition">Clear Entry</button>
+                  <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-receipt"></i> Process Fee & Generate Receipt
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 2. PAYMENT RECEIPTS LEDGER -->
+            <div id="feeLedgerContainer" class="hidden space-y-4">
+              <div class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-200">
+                <div class="relative w-full sm:w-80">
+                  <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                  </span>
+                  <input type="text" id="ledgerSearchInput" onkeyup="filterLedgerTable()" placeholder="Search Receipt No, Name, Term..."
+                    class="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <button onclick="window.print()" class="px-4 py-2 bg-gray-800 hover:bg-black text-white text-xs font-semibold rounded-lg transition shadow flex items-center gap-2">
+                  <i class="fa-solid fa-print"></i> Print Collection Report
+                </button>
+              </div>
+
+              <div class="overflow-x-auto border rounded-xl shadow-sm">
+                <table class="w-full text-left text-xs text-gray-600">
+                  <thead class="bg-gray-100 text-gray-700 uppercase text-[10px] tracking-wider font-bold">
+                    <tr>
+                      <th class="py-3 px-4">Receipt No & Date</th>
+                      <th class="py-3 px-4">Student Details</th>
+                      <th class="py-3 px-4">Class</th>
+                      <th class="py-3 px-4">Term</th>
+                      <th class="py-3 px-4">Paid Amount</th>
+                      <th class="py-3 px-4">Payment Mode</th>
+                      <th class="py-3 px-4 text-center">Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="feeLedgerTableBody" class="divide-y divide-gray-200 bg-white">
+                    <!-- Dynamic Receipts Data -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+
+  <!-- ==================== STUDENT / PARENT DASHBOARD ==================== -->
+  <div id="studentDashboard" class="hidden min-h-screen bg-gray-50 flex flex-col">
+    <header class="bg-blue-600 text-white px-6 py-4 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center text-white backdrop-blur-sm">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <span class="font-bold text-lg text-white tracking-wide">Student Portal</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 pr-2 border-r border-blue-400/50">
+          <div class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-sm">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="text-left hidden sm:block">
+            <p class="text-xs font-bold text-white">student@dharanianandh</p>
+            <p class="text-[10px] font-medium text-blue-200 uppercase tracking-wider">Class 10 - Sec A</p>
+          </div>
+        </div>
+
+        <button onclick="logout()" 
+          class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 border border-blue-500">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto p-6 space-y-6 flex-1">
+      <div class="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-2xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold">Welcome back, Student!</h1>
+          <p class="text-xs text-blue-200 mt-1">Academic Session 2026–2027 | Admission No: <span class="font-semibold text-white">STU-2026-089</span></p>
+        </div>
+        <button class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl shadow transition-all flex items-center gap-2">
+          <i class="fa-solid fa-credit-card"></i> Pay Outstanding Fees
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+          <p class="text-xs font-semibold text-gray-500 uppercase">Total Annual Fee</p>
+          <p class="text-2xl font-bold text-gray-900 mt-1">₹45,000</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+          <p class="text-xs font-semibold text-gray-500 uppercase">Paid Amount</p>
+          <p class="text-2xl font-bold text-emerald-600 mt-1">₹30,000</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+          <p class="text-xs font-semibold text-gray-500 uppercase">Pending Due</p>
+          <p class="text-2xl font-bold text-amber-600 mt-1">₹15,000</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- SCRIPT HANDLERS -->
+  <script>
+    let currentRole = 'admin';
+    let parsedExcelStudents = [];
+
+    // Class Standard Fee Rates Reference (LKG to 10th)
+    const classFeeStructure = {
+      'LKG': { tuition: 10000, exam: 1500, transport: 1000 },
+      'UKG': { tuition: 10000, exam: 1500, transport: 1000 },
+      'Class 1': { tuition: 12000, exam: 1800, transport: 1000 },
+      'Class 2': { tuition: 12000, exam: 1800, transport: 1000 },
+      'Class 3': { tuition: 13000, exam: 2000, transport: 1000 },
+      'Class 4': { tuition: 13000, exam: 2000, transport: 1000 },
+      'Class 5': { tuition: 14000, exam: 2000, transport: 1000 },
+      'Class 6': { tuition: 15000, exam: 2500, transport: 1200 },
+      'Class 7': { tuition: 15000, exam: 2500, transport: 1200 },
+      'Class 8': { tuition: 16000, exam: 2500, transport: 1200 },
+      'Class 9': { tuition: 18000, exam: 3000, transport: 1500 },
+      'Class 10': { tuition: 20000, exam: 3000, transport: 1500 }
+    };
+
+    // Central Student Store
+    let studentsData = [
+      {
+        pen: "22108930129",
+        adm: "STU-2026-089",
+        name: "S. Aravind",
+        class: "Class 10",
+        fatherName: "S. Venkatesh",
+        motherName: "S. Lakshmi",
+        mobile: "9876543210",
+        address: "Door No: 12/4, Near Park, Kurnool, AP"
+      },
+      {
+        pen: "22108930130",
+        adm: "STU-2026-090",
+        name: "M. Deepika",
+        class: "Class 9",
+        fatherName: "M. Ramesh",
+        motherName: "M. Sunitha",
+        mobile: "9876543211",
+        address: "Flat 102, Green Towers, Kurnool, AP"
+      },
+      {
+        pen: "22108930131",
+        adm: "STU-2026-091",
+        name: "K. Rohan",
+        class: "LKG",
+        fatherName: "K. Suresh",
+        motherName: "K. Anita",
+        mobile: "9876543212",
+        address: "Kurnool, AP"
+      }
+    ];
+
+    // Central Fee Receipts Ledger
+    let feeReceiptsLog = [
+      {
+        receiptNo: "REC-2026-1001",
+        date: "2026-10-01",
+        studentName: "S. Aravind",
+        adm: "STU-2026-089",
+        className: "Class 10",
+        term: "Term 1 (Admission / June)",
+        amountPaid: 24500,
+        mode: "UPI / GPay / PhonePe",
+        refNo: "UPI-91823901"
+      }
+    ];
+
+    const defaultCredentials = {
+      admin: { email: 'admin@dharanianandh', pass: 'admin123' },
+      student: { email: 'student@dharanianandh', pass: 'student123' }
+    };
+
+    window.onload = function() {
+      renderDirectoryTable(studentsData);
+      populateFeeStudentDropdown();
+      renderFeeLedgerTable(feeReceiptsLog);
+      
+      // Default fee date to today
+      const today = new Date().toISOString().split('T')[0];
+      const feeDateEl = document.getElementById('feeDate');
+      if (feeDateEl) feeDateEl.value = today;
+    };
+
+    function switchRole(role) {
+      currentRole = role;
+      const tabAdmin = document.getElementById('tabAdmin');
+      const tabStudent = document.getElementById('tabStudent');
+      const emailInput = document.getElementById('email');
+      const passInput = document.getElementById('password');
+
+      if (role === 'admin') {
+        tabAdmin.className = "flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all text-center";
+        tabStudent.className = "flex-1 py-2 rounded-lg hover:text-gray-900 transition-all text-center text-gray-600";
+        emailInput.value = defaultCredentials.admin.email;
+        passInput.value = defaultCredentials.admin.pass;
+      } else {
+        tabStudent.className = "flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all text-center";
+        tabAdmin.className = "flex-1 py-2 rounded-lg hover:text-gray-900 transition-all text-center text-gray-600";
+        emailInput.value = defaultCredentials.student.email;
+        passInput.value = defaultCredentials.student.pass;
+      }
+      document.getElementById('errorAlert').classList.add('hidden');
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const target = defaultCredentials[currentRole];
+
+      if (email === target.email && password === target.pass) {
+        document.getElementById('loginCard').classList.add('hidden');
+        if (currentRole === 'admin') {
+          document.getElementById('adminDashboard').classList.remove('hidden');
+        } else {
+          document.getElementById('studentDashboard').classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('errorAlert').classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('studentDashboard').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+      document.getElementById('errorAlert').classList.add('hidden');
+    }
+
+    function toggleDropdown(id) {
+      const allDropdowns = ['studentDropdown', 'promotionDropdown', 'feeEntryDropdown'];
+      allDropdowns.forEach(d => {
+        if (d !== id) {
+          const el = document.getElementById(d);
+          if (el) el.classList.add('hidden');
+        }
+      });
+      const target = document.getElementById(id);
+      if (target) target.classList.toggle('hidden');
+    }
+
+    function showSection(sectionId) {
+      document.getElementById('dashboardMain').classList.add('hidden');
+      document.getElementById('studentSection').classList.add('hidden');
+      document.getElementById('feeEntrySection').classList.add('hidden');
+      
+      const target = document.getElementById(sectionId);
+      if (target) target.classList.remove('hidden');
+
+      ['studentDropdown', 'promotionDropdown', 'feeEntryDropdown'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function showStudentTab(tabMode) {
+      showSection('studentSection');
+      
+      const addContainer = document.getElementById('studentAddContainer');
+      const searchContainer = document.getElementById('studentSearchContainer');
+      const updateContainer = document.getElementById('studentUpdateContainer');
+      const deleteContainer = document.getElementById('studentDeleteContainer');
+      const uploadContainer = document.getElementById('studentUploadContainer');
+
+      const btnAdd = document.getElementById('btnTabAdd');
+      const btnSearch = document.getElementById('btnTabSearch');
+      const btnUpdate = document.getElementById('btnTabUpdate');
+      const btnDelete = document.getElementById('btnTabDelete');
+      const btnUpload = document.getElementById('btnTabUpload');
+
+      const title = document.getElementById('studentSectionTitle');
+
+      [addContainer, searchContainer, updateContainer, deleteContainer, uploadContainer].forEach(c => c.classList.add('hidden'));
+      [btnAdd, btnSearch, btnUpdate, btnDelete, btnUpload].forEach(btn => {
+        btn.className = "px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2";
+      });
+
+      if (tabMode === 'add') {
+        addContainer.classList.remove('hidden');
+        btnAdd.className = "px-5 py-3 border-b-2 border-blue-600 text-blue-600 font-bold bg-white flex items-center gap-2";
+        title.textContent = "Add Student";
+      } else if (tabMode === 'search') {
+        searchContainer.classList.remove('hidden');
+        btnSearch.className = "px-5 py-3 border-b-2 border-blue-600 text-blue-600 font-bold bg-white flex items-center gap-2";
+        title.textContent = "Student Directory & Search";
+        renderDirectoryTable(studentsData);
+      } else if (tabMode === 'update') {
+        updateContainer.classList.remove('hidden');
+        btnUpdate.className = "px-5 py-3 border-b-2 border-amber-600 text-amber-600 font-bold bg-white flex items-center gap-2";
+        title.textContent = "Update Student Details";
+      } else if (tabMode === 'delete') {
+        deleteContainer.classList.remove('hidden');
+        btnDelete.className = "px-5 py-3 border-b-2 border-red-600 text-red-600 font-bold bg-white flex items-center gap-2";
+        title.textContent = "Delete Student Record";
+      } else if (tabMode === 'upload') {
+        uploadContainer.classList.remove('hidden');
+        btnUpload.className = "px-5 py-3 border-b-2 border-emerald-600 text-emerald-600 font-bold bg-white flex items-center gap-2";
+        title.textContent = "UDISE / Excel Import";
+      }
+    }
+
+    /* ==================== FEE ENTRY SECTION LOGIC ==================== */
+    function showFeeEntryTab(mode) {
+      showSection('feeEntrySection');
+      const collectContainer = document.getElementById('feeCollectContainer');
+      const ledgerContainer = document.getElementById('feeLedgerContainer');
+      const btnCollect = document.getElementById('btnTabCollectFee');
+      const btnLedger = document.getElementById('btnTabLedgerFee');
+
+      if (mode === 'collect') {
+        collectContainer.classList.remove('hidden');
+        ledgerContainer.classList.add('hidden');
+        btnCollect.className = "px-5 py-3 border-b-2 border-blue-600 text-blue-600 font-bold bg-white flex items-center gap-2";
+        btnLedger.className = "px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2";
+        populateFeeStudentDropdown();
+      } else {
+        ledgerContainer.classList.remove('hidden');
+        collectContainer.classList.add('hidden');
+        btnLedger.className = "px-5 py-3 border-b-2 border-blue-600 text-blue-600 font-bold bg-white flex items-center gap-2";
+        btnCollect.className = "px-5 py-3 border-b-2 border-transparent hover:text-gray-900 flex items-center gap-2";
+        renderFeeLedgerTable(feeReceiptsLog);
+      }
+    }
+
+    function populateFeeStudentDropdown() {
+      const select = document.getElementById('feeSelectStudent');
+      select.innerHTML = '<option value="">-- Choose Student --</option>';
+
+      const selectedClass = document.getElementById('feeSelectClass').value;
+
+      studentsData.forEach(s => {
+        if (!selectedClass || s.class.includes(selectedClass)) {
+          const opt = document.createElement('option');
+          opt.value = s.adm;
+          opt.textContent = `${s.name} (${s.adm} - ${s.class})`;
+          select.appendChild(opt);
+        }
+      });
+    }
+
+    function onFeeClassSelected() {
+      const selectedClass = document.getElementById('feeSelectClass').value;
+      populateFeeStudentDropdown();
+
+      // Auto Fill Default Fee Amounts for Selected Class
+      if (selectedClass && classFeeStructure[selectedClass]) {
+        const rates = classFeeStructure[selectedClass];
+        document.getElementById('feeTuition').value = rates.tuition;
+        document.getElementById('feeExam').value = rates.exam;
+        document.getElementById('feeTransport').value = rates.transport;
+        recalculateFeeTotals();
+      }
+    }
+
+    function onFeeStudentSelected() {
+      const adm = document.getElementById('feeSelectStudent').value;
+      const bar = document.getElementById('feeStudentDetailsBar');
+
+      if (!adm) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const s = studentsData.find(item => item.adm === adm);
+      if (s) {
+        document.getElementById('feeInfoAdm').textContent = s.adm;
+        document.getElementById('feeInfoPen').textContent = s.pen;
+        document.getElementById('feeInfoParent').textContent = s.fatherName;
+        document.getElementById('feeInfoMobile').textContent = s.mobile;
+        bar.classList.remove('hidden');
+      }
+    }
+
+    function recalculateFeeTotals() {
+      const tuition = parseFloat(document.getElementById('feeTuition').value) || 0;
+      const exam = parseFloat(document.getElementById('feeExam').value) || 0;
+      const transport = parseFloat(document.getElementById('feeTransport').value) || 0;
+      const discount = parseFloat(document.getElementById('feeDiscount').value) || 0;
+
+      const totalDemand = tuition + exam + transport;
+      document.getElementById('feeTotalDemand').value = totalDemand;
+
+      const netPayable = Math.max(0, totalDemand - discount);
+      let paid = parseFloat(document.getElementById('feeAmountPaid').value);
+
+      if (isNaN(paid)) paid = netPayable;
+
+      const balance = Math.max(0, netPayable - paid);
+      document.getElementById('feeBalanceDue').value = balance;
+    }
+
+    function handleFeePaymentSubmit(e) {
+      e.preventDefault();
+
+      const adm = document.getElementById('feeSelectStudent').value;
+      const studentObj = studentsData.find(s => s.adm === adm);
+      const studentName = studentObj ? studentObj.name : "Walk-in Student";
+      const className = document.getElementById('feeSelectClass').value + " " + document.getElementById('feeSelectSection').value;
+
+      const tuition = Number(document.getElementById('feeTuition').value) || 0;
+      const exam = Number(document.getElementById('feeExam').value) || 0;
+      const transport = Number(document.getElementById('feeTransport').value) || 0;
+      const totalFee = tuition + exam + transport;
+      const concession = Number(document.getElementById('feeDiscount').value) || 0;
+      const netPayable = Math.max(0, totalFee - concession);
+      const paid = Number(document.getElementById('feeAmountPaid').value) || 0;
+      const balance = Math.max(0, netPayable - paid);
+
+      if (concession > totalFee) {
+        alert('Concession cannot be greater than the total fee.');
+        return;
+      }
+      if (paid <= 0 || paid > netPayable) {
+        alert('Please enter a valid paid amount. It cannot exceed the fee after concession.');
+        return;
+      }
+
+      const newReceipt = {
+        receiptNo: `REC-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`,
+        date: document.getElementById('feeDate').value || new Date().toISOString().split('T')[0],
+        studentName,
+        adm: adm || 'N/A',
+        fatherName: studentObj ? (studentObj.fatherName || '') : '',
+        mobile: studentObj ? (studentObj.mobile || '') : '',
+        className,
+        term: document.getElementById('feeTerm').value,
+        tuitionFee: tuition,
+        examFee: exam,
+        transportFee: transport,
+        totalFee,
+        concession,
+        netPayable,
+        amountPaid: paid,
+        balance,
+        mode: document.getElementById('feePaymentMode').value,
+        refNo: document.getElementById('feeRefNo').value.trim() || 'N/A'
+      };
+
+      feeReceiptsLog.unshift(newReceipt);
+      renderFeeLedgerTable(feeReceiptsLog);
+      alert(`Fee payment recorded successfully!
+Receipt No: ${newReceipt.receiptNo}
+Amount: ₹${paid}`);
+      printFeeReceipt(newReceipt);
+      showFeeEntryTab('ledger');
+      resetFeeForm();
+    }
+
+    // Print one receipt on A6 portrait paper.
+    function printFeeReceiptByNo(receiptNo) {
+      const receipt = feeReceiptsLog.find(r => r.receiptNo === receiptNo);
+      if (!receipt) return alert('Receipt details could not be found.');
+      printFeeReceipt(receipt);
+    }
+
+    function printFeeReceipt(r) {
+      const money = value => '₹' + (Number(value) || 0).toLocaleString('en-IN');
+      const totalFee = Number(r.totalFee ?? r.amountPaid) || 0;
+      const concession = Number(r.concession) || 0;
+      const netPayable = Number(r.netPayable ?? (totalFee - concession)) || 0;
+      const paid = Number(r.amountPaid) || 0;
+      const balance = Number(r.balance ?? Math.max(0, netPayable - paid)) || 0;
+      const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+
+      const w = window.open('', '_blank', 'width=650,height=800');
+      if (!w) {
+        alert('Please allow pop-ups for this website to print the A6 receipt.');
+        return;
+      }
+
+      w.document.open();
+      w.document.write(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Fee Receipt - ${esc(r.receiptNo)}</title>
+<style>
+@page { size: A6 portrait; margin: 7mm; }
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; color: #172033; margin: 0; font-size: 9pt; }
+.receipt { border: 1.5px solid #263449; padding: 5mm; }
+.school { text-align: center; border-bottom: 2px solid #263449; padding-bottom: 3mm; margin-bottom: 3mm; }
+.school h1 { font-size: 15pt; margin: 0 0 1.5mm; }
+.school p { font-size: 7.5pt; margin: 0; color: #475569; }
+.heading { text-align: center; font-size: 11pt; font-weight: bold; margin: 3mm 0; }
+.meta { display: flex; justify-content: space-between; gap: 3mm; font-size: 8pt; margin-bottom: 3mm; }
+.student, .amounts { border: 1px solid #cbd5e1; padding: 2mm 3mm; margin-bottom: 3mm; }
+.line { display: flex; justify-content: space-between; gap: 3mm; padding: 1.5mm 0; border-bottom: 1px dotted #cbd5e1; }
+.line:last-child { border-bottom: 0; }
+.label { color: #475569; }
+.value { text-align: right; font-weight: bold; }
+.paid { color: #047857; } .balance { color: #b45309; }
+.footer { display: flex; justify-content: space-between; align-items: end; margin-top: 10mm; font-size: 8pt; }
+.sign { border-top: 1px solid #64748b; width: 35mm; text-align: center; padding-top: 2mm; }
+.note { text-align: center; font-size: 7pt; color: #64748b; margin-top: 3mm; }
+.print-btn { display: block; margin: 10px auto; padding: 8px 16px; background: #1d4ed8; color: white; border: 0; border-radius: 5px; }
+@media print { .print-btn { display: none; } }
+</style></head><body>
+<button class="print-btn" onclick="window.print()">Print A6 Receipt</button>
+<main class="receipt">
+<header class="school"><h1>KVR English Medium High School</h1><p>OFFICIAL FEE PAYMENT RECEIPT</p></header>
+<div class="heading">Fee Receipt</div>
+<div class="meta"><span><b>Receipt:</b> ${esc(r.receiptNo)}</span><span><b>Date:</b> ${esc(r.date)}</span></div>
+<section class="student">
+<div class="line"><span class="label">Student Name</span><span class="value">${esc(r.studentName)}</span></div>
+<div class="line"><span class="label">Admission No.</span><span class="value">${esc(r.adm)}</span></div>
+<div class="line"><span class="label">Class / Section</span><span class="value">${esc(r.className)}</span></div>
+<div class="line"><span class="label">Father / Guardian</span><span class="value">${esc(r.fatherName || '—')}</span></div>
+<div class="line"><span class="label">Mobile</span><span class="value">${esc(r.mobile || '—')}</span></div>
+<div class="line"><span class="label">Fee Term</span><span class="value">${esc(r.term)}</span></div>
+</section>
+<section class="amounts">
+<div class="line"><span class="label">Tuition Fee</span><span class="value">${money(r.tuitionFee)}</span></div>
+<div class="line"><span class="label">Exam / Term Fee</span><span class="value">${money(r.examFee)}</span></div>
+<div class="line"><span class="label">Transport / Misc. Fee</span><span class="value">${money(r.transportFee)}</span></div>
+<div class="line"><span class="label">Total Fee</span><span class="value">${money(totalFee)}</span></div>
+<div class="line"><span class="label">Concession / Discount</span><span class="value">${money(concession)}</span></div>
+<div class="line"><span class="label">Net Payable</span><span class="value">${money(netPayable)}</span></div>
+<div class="line"><span class="label">Paid Fee</span><span class="value paid">${money(paid)}</span></div>
+<div class="line"><span class="label">Balance Fee</span><span class="value balance">${money(balance)}</span></div>
+</section>
+<div class="line"><span class="label">Payment Mode</span><span class="value">${esc(r.mode)}</span></div>
+<div class="line"><span class="label">Transaction / Reference</span><span class="value">${esc(r.refNo || 'N/A')}</span></div>
+<div class="footer"><span>Thank you</span><span class="sign">Authorized Signature</span></div>
+<p class="note">This is a computer-generated fee receipt.</p>
+</main>
+<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+</body></html>`);
+      w.document.close();
+      w.focus();
+    }
+
+    function resetFeeForm() {
+      document.getElementById('feeCollectionForm').reset();
+      document.getElementById('feeStudentDetailsBar').classList.add('hidden');
+      recalculateFeeTotals();
+    }
+
+    function renderFeeLedgerTable(list) {
+      const tbody = document.getElementById('feeLedgerTableBody');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-400 font-medium">No fee collection receipts recorded yet.</td></tr>`;
+        return;
+      }
+
+      list.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-gray-50 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold text-blue-600">${r.receiptNo}<br><span class="text-[10px] text-gray-400 font-sans">${r.date}</span></td>
+          <td class="py-3 px-4 font-bold text-gray-900">${r.studentName}<br><span class="text-[10px] text-gray-400 font-mono">${r.adm}</span></td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-semibold">${r.className}</span></td>
+          <td class="py-3 px-4 font-medium text-gray-700">${r.term}</td>
+          <td class="py-3 px-4 font-bold text-emerald-600">₹${r.amountPaid.toLocaleString('en-IN')}</td>
+          <td class="py-3 px-4 text-xs">${r.mode}<br><span class="text-[10px] font-mono text-gray-400">${r.refNo}</span></td>
+          <td class="py-3 px-4 text-center">
+            <button type="button" onclick="printFeeReceiptByNo('${r.receiptNo}')" class="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded text-[11px] font-semibold transition border">
+              <i class="fa-solid fa-print mr-1"></i> Print
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterLedgerTable() {
+      const query = document.getElementById('ledgerSearchInput').value.trim().toLowerCase();
+      const filtered = feeReceiptsLog.filter(r => 
+        r.receiptNo.toLowerCase().includes(query) ||
+        r.studentName.toLowerCase().includes(query) ||
+        r.adm.toLowerCase().includes(query) ||
+        r.term.toLowerCase().includes(query)
+      );
+      renderFeeLedgerTable(filtered);
+    }
+
+    /* ==================== STUDENT DIRECTORY LOGIC ==================== */
+    function renderDirectoryTable(list) {
+      const tbody = document.getElementById('studentDirectoryTableBody');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-400 font-medium">No matching student records found.</td></tr>`;
+        return;
+      }
+
+      list.forEach((s) => {
+        const realIndex = studentsData.findIndex(item => item.pen === s.pen || item.adm === s.adm);
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-gray-50 transition";
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-mono font-semibold text-blue-600">${s.pen}<br><span class="text-[10px] text-gray-400">${s.adm}</span></td>
+          <td class="py-3.5 px-4 font-bold text-gray-900">${s.name}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-semibold">${s.class}</span></td>
+          <td class="py-3.5 px-4">F: ${s.fatherName}<br><span class="text-gray-400">M: ${s.motherName}</span></td>
+          <td class="py-3.5 px-4">${s.mobile}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-medium">Active</span></td>
+          <td class="py-3.5 px-4 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button type="button" title="Update Record" onclick="triggerUpdateForIndex(${realIndex})" class="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded border border-amber-200 transition">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button type="button" title="Delete Record" onclick="triggerDeleteForIndex(${realIndex})" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded border border-red-200 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterDirectory() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const classFilter = document.getElementById('searchClassFilter').value.trim().toLowerCase();
+
+      const filtered = studentsData.filter(s => {
+        const matchesQuery = s.name.toLowerCase().includes(query) ||
+                             s.pen.toLowerCase().includes(query) ||
+                             s.adm.toLowerCase().includes(query) ||
+                             s.mobile.toLowerCase().includes(query);
+
+        const matchesClass = classFilter === "" || s.class.toLowerCase().includes(classFilter);
+
+        return matchesQuery && matchesClass;
+      });
+
+      renderDirectoryTable(filtered);
+    }
+
+    function handleAddNewStudent(e) {
+      e.preventDefault();
+      const newStudent = {
+        class: document.getElementById('addStudentClass').value,
+        adm: document.getElementById('addStudentAdm').value.trim(),
+        name: document.getElementById('addStudentName').value.trim(),
+        fatherName: document.getElementById('addStudentFather').value.trim(),
+        motherName: document.getElementById('addStudentMother').value.trim(),
+        mobile: document.getElementById('addStudentMobile').value.trim(),
+        pen: document.getElementById('addStudentPen').value.trim() || generateRandomPen(),
+        address: document.getElementById('addStudentAddress').value.trim()
+      };
+
+      studentsData.unshift(newStudent);
+      alert(`Student record for ${newStudent.name} created successfully!`);
+      document.getElementById('addStudentForm').reset();
+      showStudentTab('search');
+    }
+
+    function fetchStudentForUpdate() {
+      const query = document.getElementById('updateSearchQuery').value.trim().toLowerCase();
+      if (!query) {
+        alert("Please enter a Name, PEN ID, or Admission ID to search.");
+        return;
+      }
+
+      const index = studentsData.findIndex(s => 
+        s.name.toLowerCase().includes(query) || 
+        s.pen.toLowerCase() === query || 
+        s.adm.toLowerCase() === query
+      );
+
+      if (index === -1) {
+        alert("No student found matching that input!");
+        return;
+      }
+
+      triggerUpdateForIndex(index);
+    }
+
+    function triggerUpdateForIndex(index) {
+      showStudentTab('update');
+      const s = studentsData[index];
+
+      document.getElementById('updateStudentIndex').value = index;
+      document.getElementById('updateStudentName').value = s.name;
+      document.getElementById('updateStudentClass').value = s.class;
+      document.getElementById('updateStudentAdm').value = s.adm;
+      document.getElementById('updateStudentFather').value = s.fatherName;
+      document.getElementById('updateStudentMother').value = s.motherName;
+      document.getElementById('updateStudentMobile').value = s.mobile;
+      document.getElementById('updateStudentPen').value = s.pen;
+      document.getElementById('updateStudentAddress').value = s.address || '';
+
+      document.getElementById('updateEditingBadge').textContent = `Editing: ${s.name} (${s.adm})`;
+    }
+
+    function handleUpdateStudentSubmit(e) {
+      e.preventDefault();
+      const index = document.getElementById('updateStudentIndex').value;
+
+      if (index === "" || !studentsData[index]) {
+        alert("Please search and load a valid student record first.");
+        return;
+      }
+
+      studentsData[index] = {
+        name: document.getElementById('updateStudentName').value.trim(),
+        class: document.getElementById('updateStudentClass').value,
+        adm: document.getElementById('updateStudentAdm').value.trim(),
+        fatherName: document.getElementById('updateStudentFather').value.trim(),
+        motherName: document.getElementById('updateStudentMother').value.trim(),
+        mobile: document.getElementById('updateStudentMobile').value.trim(),
+        pen: document.getElementById('updateStudentPen').value.trim(),
+        address: document.getElementById('updateStudentAddress').value.trim()
+      };
+
+      alert("Student details updated successfully!");
+      showStudentTab('search');
+    }
+
+    let pendingDeleteIndex = null;
+
+    function fetchStudentForDelete() {
+      const query = document.getElementById('deleteInputId').value.trim().toLowerCase();
+      if (!query) {
+        alert("Please enter a Name, PEN ID, or Admission ID.");
+        return;
+      }
+
+      const index = studentsData.findIndex(s => 
+        s.name.toLowerCase().includes(query) || 
+        s.pen.toLowerCase() === query || 
+        s.adm.toLowerCase() === query
+      );
+
+      if (index === -1) {
+        alert("No student found matching that search.");
+        document.getElementById('deletePreviewBox').classList.add('hidden');
+        pendingDeleteIndex = null;
+        return;
+      }
+
+      triggerDeleteForIndex(index);
+    }
+
+    function triggerDeleteForIndex(index) {
+      showStudentTab('delete');
+      pendingDeleteIndex = index;
+      const s = studentsData[index];
+
+      document.getElementById('delPreviewName').textContent = s.name;
+      document.getElementById('delPreviewAdm').textContent = s.adm;
+      document.getElementById('delPreviewPen').textContent = s.pen;
+      document.getElementById('delPreviewClass').textContent = s.class;
+      document.getElementById('deletePreviewBox').classList.remove('hidden');
+    }
+
+    function confirmDeleteAction() {
+      if (pendingDeleteIndex === null || !studentsData[pendingDeleteIndex]) {
+        alert("Please search and locate a student record to delete.");
+        return;
+      }
+
+      const target = studentsData[pendingDeleteIndex];
+
+      if (confirm(`Are you sure you want to permanently delete the record for ${target.name} (${target.adm})?`)) {
+        studentsData.splice(pendingDeleteIndex, 1);
+        alert("Student record successfully removed.");
+        document.getElementById('deletePreviewBox').classList.add('hidden');
+        document.getElementById('deleteInputId').value = '';
+        pendingDeleteIndex = null;
+        showStudentTab('search');
+      }
+    }
+
+    /* ==================== EXCEL UPLOAD ==================== */
+    function handleFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const display = document.getElementById('fileNameDisplay');
+      display.textContent = `Selected File: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      display.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+          if (!rawRows || rawRows.length === 0) {
+            alert("No data found in the uploaded file.");
+            return;
+          }
+
+          parsedExcelStudents = rawRows.map(row => extractStudentDataFromRow(row));
+          renderUploadPreview(parsedExcelStudents);
+
+        } catch (err) {
+          console.error(err);
+          alert("Error parsing file. Please check if the file format is valid.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function extractStudentDataFromRow(row) {
+      const normalizedRow = {};
+      Object.keys(row).forEach(k => {
+        const cleanKey = k.toString().toLowerCase().replace(/[^a-z0-9]/g, '');
+        normalizedRow[cleanKey] = row[k];
+      });
+
+      const name = findValue(normalizedRow, ['studentname', 'name', 'student', 'fullname', 'candidate']) || 'N/A';
+      const className = findValue(normalizedRow, ['class', 'classsection', 'standard', 'grade', 'sec']) || 'Class 10';
+      const fatherName = findValue(normalizedRow, ['fathername', 'father', 'guardian', 'fathersname']) || '-';
+      const motherName = findValue(normalizedRow, ['mothername', 'mother', 'mothersname']) || '-';
+      const mobile = findValue(normalizedRow, ['mobile', 'mobilenumber', 'phone', 'contact']) || '-';
+      const pen = findValue(normalizedRow, ['pen', 'pennumber', 'udisepen', 'penno']) || generateRandomPen();
+      const adm = findValue(normalizedRow, ['adm', 'admissionno', 'rollno']) || 'STU-2026-IMP';
+
+      return { name, class: className, fatherName, motherName, mobile, pen, adm, address: '' };
+    }
+
+    function findValue(rowObj, keysToTry) {
+      for (const key of keysToTry) {
+        if (rowObj[key] !== undefined && rowObj[key] !== "") {
+          return rowObj[key].toString().trim();
+        }
+      }
+      return null;
+    }
+
+    function generateRandomPen() {
+      return Math.floor(10000000000 + Math.random() * 90000000000).toString();
+    }
+
+    function renderUploadPreview(students) {
+      const card = document.getElementById('uploadPreviewCard');
+      const summary = document.getElementById('uploadSummaryText');
+      const tbody = document.getElementById('parsedDataPreviewBody');
+
+      tbody.innerHTML = '';
+      summary.textContent = `${students.length} student record(s) parsed and ready to import.`;
+
+      students.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-gray-50 border-b border-gray-100";
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-bold text-gray-800">${s.name}</td>
+          <td class="py-2 px-3 text-blue-600">${s.class}</td>
+          <td class="py-2 px-3">${s.fatherName}</td>
+          <td class="py-2 px-3">${s.motherName}</td>
+          <td class="py-2 px-3">${s.mobile}</td>
+          <td class="py-2 px-3 font-mono">${s.pen}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      card.classList.remove('hidden');
+    }
+
+    function confirmImportToDirectory() {
+      if (parsedExcelStudents.length === 0) return;
+
+      parsedExcelStudents.forEach(s => {
+        studentsData.push(s);
+      });
+
+      alert(`Successfully imported ${parsedExcelStudents.length} student record(s) into the central system!`);
+      showStudentTab('search');
+    }
+
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('nav')) {
+        ['studentDropdown', 'promotionDropdown', 'feeEntryDropdown'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
